@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chatbot Heladería - Feria de Ciencias</title>
+  <style>
+    :root {
+      --bg: #fdfdfd; --card: #ffffff; --accent: #ff6f61; --muted: #555;
+    }
+    body {font-family: Arial, sans-serif; margin:0; background: var(--bg); color:#222; transition:0.3s;}
+    header {background: var(--accent); color:white; padding:12px; text-align:center;}
+    .controls {display:flex; gap:10px; justify-content:center; margin:10px;}
+    .btn {padding:6px 12px; border:none; border-radius:6px; cursor:pointer;}
+    .chat-container {max-width:900px; margin:20px auto; display:grid; grid-template-columns:1fr 320px; gap:16px;}
+    .chatbox {background:var(--card); border-radius:12px; padding:12px; box-shadow:0 4px 10px rgba(0,0,0,0.1); display:flex; flex-direction:column; height:500px;}
+    #messages {flex:1; overflow-y:auto; margin-bottom:10px;}
+    .msg {margin:6px 0; padding:8px 12px; border-radius:10px; max-width:75%;}
+    .bot {background:#f1f1f1; align-self:flex-start;}
+    .user {background:var(--accent); color:white; align-self:flex-end;}
+    .input-row {display:flex; gap:6px;}
+    input {flex:1; padding:8px; border-radius:8px; border:1px solid #ccc;}
+    aside {background:var(--card); border-radius:12px; padding:12px; box-shadow:0 4px 10px rgba(0,0,0,0.1);}
+    aside img {width:100%; border-radius:10px; margin-bottom:10px;}
+    iframe {width:100%; height:180px; border-radius:10px;}
+  </style>
+</head>
+<body>
+<header>
+  <h1>🍦 Chatbot Heladería</h1>
+  <p>Feria de Ciencias - IPET 404</p>
+</header>
+
+<div class="controls">
+  <button class="btn" onclick="setLang('es')">🇪🇸 Español</button>
+  <button class="btn" onclick="setLang('en')">🇬🇧 English</button>
+  <button class="btn" onclick="setTheme('light')">🌞 Claro</button>
+  <button class="btn" onclick="setTheme('dark')">🌙 Oscuro</button>
+  <button class="btn" onclick="setTheme('pastel')">🍦 Pastel</button>
+</div>
+
+<div class="chat-container">
+  <div class="chatbox">
+    <div id="messages"></div>
+    <div class="input-row">
+      <input type="text" id="userInput" placeholder="Escribe aquí..." onkeydown="if(event.key==='Enter') sendMessage()">
+      <button class="btn" onclick="sendMessage()">Enviar</button>
+    </div>
+  </div>
+  <aside>
+    <h3>Nuestros Helados</h3>
+    <img src="https://images.unsplash.com/photo-1624359136352-c2c1f6fb9f17?w=500" alt="Helado">
+    <img src="https://images.unsplash.com/photo-1527515637462-daf9fa9f7f22?w=500" alt="Helado 2">
+    <iframe src="https://www.youtube.com/embed/lE4n6VYt9Lw" title="Video helados" allowfullscreen></iframe>
+  </aside>
+</div>
+
+<script>
+let lang = "es";
+const responses = {
+  es: {
+    hola: "¡Hola! Bienvenido a Helados IPET 🍨 ¿Qué sabor te gusta?",
+    sabores: "Tenemos chocolate, vainilla, frutilla, dulce de leche y oreo.",
+    precio: "El precio es $1500 el kilo y $800 el cuarto.",
+    horario: "Abrimos de 14 a 22 hs, todos los días.",
+    promo: "Promo 2x1 en cucuruchos los miércoles 🍦."
+  },
+  en: {
+    hola: "Hello! Welcome to IPET Ice Cream 🍨 What flavor do you like?",
+    sabores: "We have chocolate, vanilla, strawberry, dulce de leche and oreo.",
+    precio: "Price is $1500 per kilo and $800 per quarter.",
+    horario: "We are open from 2pm to 10pm every day.",
+    promo: "2x1 promo on cones every Wednesday 🍦."
+  }
+};
+
+function setLang(l){ lang = l; addMessage("bot", lang==="es"?"Idioma cambiado a Español.":"Language set to English."); }
+function setTheme(theme){
+  if(theme==="light"){document.documentElement.style.setProperty("--bg","#fdfdfd");document.documentElement.style.setProperty("--accent","#ff6f61");}
+  if(theme==="dark"){document.documentElement.style.setProperty("--bg","#222");document.documentElement.style.setProperty("--accent","#4dabf7");}
+  if(theme==="pastel"){document.documentElement.style.setProperty("--bg","#fff0f6");document.documentElement.style.setProperty("--accent","#f783ac");}
+}
+
+function sendMessage(){
+  const input=document.getElementById("userInput");
+  const text=input.value.trim().toLowerCase();
+  if(!text) return;
+  addMessage("user",text);
+  input.value="";
+  let reply = responses[lang][text] || (lang==="es"?"Lo siento, no entendí.":"Sorry, I didn't understand.");
+  addMessage("bot",reply,true);
+}
+
+function addMessage(sender,text,speak=false){
+  const div=document.createElement("div");
+  div.className="msg "+sender;
+  div.innerText=text;
+  document.getElementById("messages").appendChild(div);
+  document.getElementById("messages").scrollTop=document.getElementById("messages").scrollHeight;
+  if(speak) speakText(text);
+}
+
+function speakText(text){
+  const utter=new SpeechSynthesisUtterance(text);
+  utter.lang=lang==="es"?"es-ES":"en-US";
+  speechSynthesis.speak(utter);
+}
+</script>
+</body>
+</html>
